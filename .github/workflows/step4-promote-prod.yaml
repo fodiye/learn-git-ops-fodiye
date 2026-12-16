@@ -1,0 +1,57 @@
+# Step 4: promote the version running in staging to prod through a pull request.
+#
+# Run it from the Actions tab ("Run workflow"). It copies the image tag from
+# deploy/overlays/staging into deploy/overlays/prod and opens a PR.
+# Merging the PR is the approval; Argo CD then syncs prod.
+#
+# Needs: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests" turned on.
+name: step4-promote-prod
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to promote (leave empty to use the one in staging)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  STAGING: step-4-production/deploy/overlays/staging/kustomization.yaml
+  PROD: step-4-production/deploy/overlays/prod/kustomization.yaml
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Work out the tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${INPUT_TAG:-$(yq '.images[0].newTag' "$STAGING")}"
+          CURRENT="$(yq '.images[0].newTag' "$PROD")"
+          echo "Promoting $CURRENT -> $TAG"
+          [ "$TAG" = "$CURRENT" ] && { echo "Prod already runs $TAG"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          CURRENT: ${{ steps.tag.outputs.current }}
+        run: |
+          BRANCH="promote/prod-$TAG"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          yq -i '.images[0].newTag = strenv(TAG)' "$PROD"
+          git commit -am "deploy(prod): demo-app $CURRENT -> $TAG"
+          git push --force-with-lease origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Promote demo-app $TAG to prod" \
+            --body "Changes prod from \`$CURRENT\` to \`$TAG\`. Check staging is healthy in Argo CD and Grafana before merging. Roll back by reverting this PR."

@@ -1,0 +1,85 @@
+# Argo CD Notifications is built into Argo CD (argocd-notifications-controller).
+# This ConfigMap defines:
+#   services  - where to send (a webhook receiver in the cluster, and Slack)
+#   triggers  - when to send (conditions on the Application)
+#   templates - what to send
+# Applications opt in with annotations:
+#   notifications.argoproj.io/subscribe.<trigger>.<service>: <recipient>
+#
+# Applying this replaces the (empty) ConfigMap from a plain Argo CD install.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-notifications-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  # Used to build links in messages. Matches the Ingress from step 1.
+  context: |
+    argocdUrl: http://argocd.localhost:8080
+
+  # --- Services --------------------------------------------------------------
+  # In-cluster receiver that just logs what it gets (receiver.yaml). No account needed.
+  service.webhook.lab-receiver: |
+    url: http://notification-receiver.argocd-lab-tools.svc.cluster.local:8080/argocd
+    headers:
+      - name: Content-Type
+        value: application/json
+
+  # Slack: create a Slack app with the chat:write scope, invite it to the
+  # channel, and put its bot token in argocd-notifications-secret (key slack-token).
+  service.slack: |
+    token: $slack-token
+
+  # --- Triggers (same conditions as the official catalog) --------------------
+  trigger.on-sync-failed: |
+    - description: Application syncing has failed
+      oncePer: app.status.operationState?.syncResult?.revision
+      send: [app-sync-failed]
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+
+  trigger.on-health-degraded: |
+    - description: Application has degraded
+      oncePer: app.status.operationState?.syncResult?.revision
+      send: [app-health-degraded]
+      when: app.status.health.status == 'Degraded'
+
+  trigger.on-deployed: |
+    - description: Application is synced and healthy. Triggered once per commit.
+      oncePer: app.status.operationState?.syncResult?.revision
+      send: [app-deployed]
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy'
+
+  # --- Templates -------------------------------------------------------------
+  template.app-sync-failed: |
+    message: |
+      :x: Sync FAILED for {{.app.metadata.name}} at {{.app.status.operationState.finishedAt}}.
+      Error: {{.app.status.operationState.message}}
+      {{.context.argocdUrl}}/applications/argocd/{{.app.metadata.name}}?operation=true
+    webhook:
+      lab-receiver:
+        method: POST
+        body: |
+          {"event": "sync-failed", "app": "{{.app.metadata.name}}", "revision": "{{.app.status.operationState.syncResult.revision}}", "message": {{toJson .app.status.operationState.message}}}
+
+  template.app-health-degraded: |
+    message: |
+      :warning: {{.app.metadata.name}} is DEGRADED.
+      {{.context.argocdUrl}}/applications/argocd/{{.app.metadata.name}}
+    webhook:
+      lab-receiver:
+        method: POST
+        body: |
+          {"event": "health-degraded", "app": "{{.app.metadata.name}}", "health": "{{.app.status.health.status}}"}
+
+  template.app-deployed: |
+    message: |
+      :white_check_mark: {{.app.metadata.name}} deployed revision {{.app.status.sync.revision}} and is healthy.
+      {{.context.argocdUrl}}/applications/argocd/{{.app.metadata.name}}
+    webhook:
+      lab-receiver:
+        method: POST
+        body: |
+          {"event": "deployed", "app": "{{.app.metadata.name}}", "revision": "{{.app.status.sync.revision}}", "images": {{toJson .app.status.summary.images}}}

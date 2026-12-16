@@ -1,0 +1,20 @@
+# Lets Prometheus (kube-prometheus-stack) scrape /metrics from the demo app.
+# Needs the monitoring stack from argocd/monitoring/ to be installed first,
+# because it brings the ServiceMonitor CRD. The sync option below lets the
+# app sync even before the CRD exists.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: demo-app
+  labels:
+    app.kubernetes.io/name: demo-app
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: demo-app
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

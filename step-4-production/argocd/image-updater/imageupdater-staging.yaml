@@ -1,0 +1,43 @@
+# Argo CD Image Updater v1.x is configured with an ImageUpdater custom
+# resource (the v0.x Application annotations are legacy).
+#
+# What this does: every 2 minutes (default), it lists the tags of
+# ghcr.io/<you>/argocd-demo-app, picks the highest 1.x semver tag, and if it is
+# newer than what demo-staging runs, it commits the new tag into
+# step-4-production/deploy/overlays/staging/kustomization.yaml. Argo CD then
+# syncs staging from Git like any other change. Git stays the source of truth.
+#
+# The CR must live in the same namespace as the Application (argocd).
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: demo-staging
+  namespace: argocd
+spec:
+  writeBackConfig:
+    # "git:secret:<name>" = push with the credentials in that Secret
+    # (see git-creds.example.yaml). Plain "argocd" would only patch the
+    # Application in the cluster, and the change would be lost from Git.
+    method: "git:secret:image-updater-git-creds"
+    gitConfig:
+      branch: main
+      # "kustomization" = edit the kustomization.yaml at the Application's path
+      writeBackTarget: "kustomization"
+  applicationRefs:
+    - namePattern: "demo-staging"
+      images:
+        - alias: demo
+          # ^1.0 = any 1.x.y release; sha-xxxx tags are not semver, so they are skipped
+          imageName: "ghcr.io/fodiye/argocd-demo-app:^1.0"
+          commonUpdateSettings:
+            updateStrategy: semver
+            # Only full x.y.z tags (CI also pushes the moving "1" and "1.2" tags)
+            allowTags: "regexp:^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            platforms: ["linux/amd64", "linux/arm64"]
+            # For a private GHCR package, uncomment and create the secret
+            # (see ghcr-pull-secret.example.yaml):
+            # pullSecret: "pullsecret:argocd/ghcr-pull"
+          manifestTargets:
+            kustomize:
+              # Must match images[].name in the overlay's kustomization.yaml
+              name: "ghcr.io/fodiye/argocd-demo-app"

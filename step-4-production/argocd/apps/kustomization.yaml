@@ -1,0 +1,7 @@
+# kubectl apply -k step-4-production/argocd/apps
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - demo-dev.yaml
+  - demo-staging.yaml
+  - demo-prod.yaml

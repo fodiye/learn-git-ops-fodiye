@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: demo-staging
+resources:
+  - ../../base
+labels:
+  - pairs:
+      environment: staging
+    includeSelectors: false
+patches:
+  - target:
+      kind: Ingress
+      name: demo-app
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: demo-staging.localhost
+replicas:
+  - name: demo-app
+    count: 1
+# The image tag below is changed by Argo CD Image Updater (newest 1.x semver tag).
+# Do not edit it by hand unless you are rolling back (see RUNBOOK.md).
+images:
+  - name: ghcr.io/fodiye/argocd-demo-app
+    newTag: "1.0.0"

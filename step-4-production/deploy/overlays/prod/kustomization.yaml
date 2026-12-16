@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: demo-prod
+resources:
+  - ../../base
+labels:
+  - pairs:
+      environment: prod
+    includeSelectors: false
+patches:
+  - target:
+      kind: Ingress
+      name: demo-app
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: demo-prod.localhost
+replicas:
+  - name: demo-app
+    count: 3
+# The image tag below is changed by a reviewed pull request (the 'Promote to prod' workflow).
+# Do not edit it by hand unless you are rolling back (see RUNBOOK.md).
+images:
+  - name: ghcr.io/fodiye/argocd-demo-app
+    newTag: "1.0.0"

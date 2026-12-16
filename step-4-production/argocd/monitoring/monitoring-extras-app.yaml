@@ -1,0 +1,23 @@
+# Optional: let Argo CD manage the ServiceMonitors and alert rules too,
+# instead of applying them with kubectl.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-extras
+  namespace: argocd
+  labels:
+    lab-step: "4"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/fodiye/argocd-learning.git
+    targetRevision: main
+    path: step-4-production/argocd/monitoring/extras
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - SkipDryRunOnMissingResource=true

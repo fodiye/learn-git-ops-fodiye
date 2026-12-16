@@ -1,0 +1,97 @@
+# Prometheus + Alertmanager + Grafana, installed by Argo CD itself (GitOps for
+# the platform, not just for apps). Chart: prometheus-community/kube-prometheus-stack.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+  labels:
+    lab-step: "4"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 96.3.0
+    helm:
+      releaseName: kube-prometheus-stack
+      valuesObject:
+        # k3s runs these inside the k3s binary; scraping them only produces
+        # "target down" alerts on k3d. Turn them back on for a real cluster.
+        kubeEtcd: { enabled: false }
+        kubeControllerManager: { enabled: false }
+        kubeScheduler: { enabled: false }
+        kubeProxy: { enabled: false }
+
+        prometheus:
+          prometheusSpec:
+            # Pick up every ServiceMonitor / PrometheusRule in the cluster,
+            # not only the ones labelled release=kube-prometheus-stack.
+            serviceMonitorSelectorNilUsesHelmValues: false
+            podMonitorSelectorNilUsesHelmValues: false
+            ruleSelectorNilUsesHelmValues: false
+            retention: 3d
+            resources:
+              requests: { cpu: 100m, memory: 400Mi }
+
+        alertmanager:
+          alertmanagerSpec:
+            resources:
+              requests: { cpu: 10m, memory: 32Mi }
+          # Lab routing: send every alert to the same webhook receiver used by
+          # Argo CD Notifications, so you can watch alerts in one log.
+          # At work, route to Slack/PagerDuty/Opsgenie here.
+          config:
+            route:
+              receiver: lab-receiver
+              group_by: [alertname, namespace]
+              group_wait: 30s
+              group_interval: 5m
+              repeat_interval: 4h
+              routes:
+                - receiver: "null"
+                  matchers: ['alertname = "Watchdog"']
+            receivers:
+              - name: "null"
+              - name: lab-receiver
+                webhook_configs:
+                  - url: http://notification-receiver.argocd-lab-tools.svc.cluster.local:8080/alertmanager
+                    send_resolved: true
+
+        grafana:
+          # Lab only. At work, use SSO (step 3) or an existingSecret.
+          adminPassword: admin
+          ingress:
+            enabled: true
+            hosts: [grafana.localhost]
+          dashboardProviders:
+            dashboardproviders.yaml:
+              apiVersion: 1
+              providers:
+                - name: argocd
+                  orgId: 1
+                  folder: Argo CD
+                  type: file
+                  disableDeletion: false
+                  editable: true
+                  options:
+                    path: /var/lib/grafana/dashboards/argocd
+          dashboards:
+            argocd:
+              # Official dashboard from the Argo CD repo, matching the installed version
+              argocd-overview:
+                url: https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/examples/dashboard.json
+                datasource: Prometheus
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # The Prometheus Operator CRDs are too big for client-side apply
+      - ServerSideApply=true

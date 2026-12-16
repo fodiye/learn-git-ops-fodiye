@@ -1,0 +1,18 @@
+# Reachable through the k3d/Traefik port mapping from step 1.
+# Each overlay changes the host: demo-dev.localhost, demo-staging.localhost, demo-prod.localhost
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo-app
+spec:
+  rules:
+    - host: demo.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: demo-app
+                port:
+                  name: http

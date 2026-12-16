@@ -1,0 +1,7 @@
+# Apply AFTER kube-prometheus-stack is Healthy (it brings the CRDs used here):
+#   kubectl apply -k step-4-production/argocd/monitoring/extras
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - argocd-servicemonitors.yaml
+  - prometheus-rules.yaml

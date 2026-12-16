@@ -1,0 +1,50 @@
+# Alerts for Argo CD and the demo app. Each alert names the runbook section
+# to follow (step-4-production/RUNBOOK.md).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: argocd-lab-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: argocd
+      rules:
+        - alert: ArgoCDAppOutOfSync
+          expr: argocd_app_info{sync_status="OutOfSync"} == 1
+          for: 15m
+          labels: { severity: warning }
+          annotations:
+            summary: "{{ $labels.name }} has been OutOfSync for 15 minutes"
+            runbook: "RUNBOOK.md#1-app-outofsync"
+        - alert: ArgoCDAppDegraded
+          expr: argocd_app_info{health_status=~"Degraded|Missing"} == 1
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: "{{ $labels.name }} health is {{ $labels.health_status }}"
+            runbook: "RUNBOOK.md#2-app-degraded-or-missing"
+        - alert: ArgoCDSyncFailed
+          expr: increase(argocd_app_sync_total{phase=~"Error|Failed"}[10m]) > 0
+          labels: { severity: warning }
+          annotations:
+            summary: "Sync of {{ $labels.name }} failed in the last 10 minutes"
+            runbook: "RUNBOOK.md#3-sync-failed"
+        - alert: ArgoCDComponentDown
+          expr: up{namespace="argocd"} == 0
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: "Argo CD component {{ $labels.job }} is not being scraped"
+            runbook: "RUNBOOK.md#5-argo-cd-itself-is-unhealthy"
+    - name: demo-app
+      rules:
+        - alert: DemoAppHighErrorRate
+          expr: |
+            sum by (namespace) (rate(demo_http_requests_total{status=~"5.."}[5m]))
+              /
+            sum by (namespace) (rate(demo_http_requests_total[5m])) > 0.05
+          for: 2m
+          labels: { severity: critical }
+          annotations:
+            summary: "demo-app in {{ $labels.namespace }} returns >5% errors"
+            runbook: "RUNBOOK.md#4-bad-release-roll-back"

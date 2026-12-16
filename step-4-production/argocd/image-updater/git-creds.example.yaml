@@ -1,0 +1,18 @@
+# DO NOT COMMIT REAL VALUES. Create it from the command line instead:
+#
+#   kubectl -n argocd create secret generic image-updater-git-creds \
+#     --from-literal=username=fodiye \
+#     --from-literal=password=<fine-grained PAT>
+#
+# The PAT needs: this repository only, "Contents: Read and write".
+# In real environments use a GitHub App or a deploy key (sshPrivateKey) and
+# deliver it with Sealed Secrets / External Secrets (step 3).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: image-updater-git-creds
+  namespace: argocd
+type: Opaque
+stringData:
+  username: fodiye
+  password: REPLACE_WITH_PAT

@@ -1,0 +1,89 @@
+# A tiny HTTP server that prints every notification it receives.
+# Watch it with:  kubectl -n argocd-lab-tools logs -f deploy/notification-receiver
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd-lab-tools
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: notification-receiver
+  namespace: argocd-lab-tools
+data:
+  server.py: |
+    import json, sys
+    from datetime import datetime, timezone
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
+            try:
+                body = json.dumps(json.loads(body))
+            except ValueError:
+                pass
+            print(f"{datetime.now(timezone.utc).isoformat()} {self.path} {body}", flush=True)
+            self.send_response(200)
+            self.end_headers()
+
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def log_message(self, *args):
+            pass
+
+    print("notification-receiver listening on :8080", flush=True)
+    HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-receiver
+  namespace: argocd-lab-tools
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-receiver
+  template:
+    metadata:
+      labels:
+        app: notification-receiver
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: receiver
+          image: python:3.13-slim
+          command: ["python", "-u", "/app/server.py"]
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: code
+              mountPath: /app
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+      volumes:
+        - name: code
+          configMap:
+            name: notification-receiver
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-receiver
+  namespace: argocd-lab-tools
+spec:
+  selector:
+    app: notification-receiver
+  ports:
+    - port: 8080
+      targetPort: 8080

@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-dev
+  namespace: argocd
+  labels:
+    lab-step: "4"
+    environment: dev
+  annotations:
+    # Notifications (see argocd/notifications/). Webhook receiver for the lab:
+    notifications.argoproj.io/subscribe.on-sync-failed.lab-receiver: ""
+    notifications.argoproj.io/subscribe.on-health-degraded.lab-receiver: ""
+    notifications.argoproj.io/subscribe.on-deployed.lab-receiver: ""
+    # Uncomment once Slack is configured:
+    # notifications.argoproj.io/subscribe.on-sync-failed.slack: argocd-alerts
+    # notifications.argoproj.io/subscribe.on-health-degraded.slack: argocd-alerts
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/fodiye/argocd-learning.git
+    targetRevision: main
+    path: step-4-production/deploy/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 3
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 2m
+  # Keep the last 10 synced revisions for rollbacks in the UI/CLI
+  revisionHistoryLimit: 10
