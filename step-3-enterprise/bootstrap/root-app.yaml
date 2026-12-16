@@ -15,7 +15,7 @@ metadata:
 spec:
   project: platform
   source:
-    repoURL: https://github.com/fodiye/argocd-learning.git
+    repoURL: https://github.com/fodiye/learn-git-ops-fodiye.git
     targetRevision: main
     path: step-3-enterprise/argocd
     directory:

@@ -90,7 +90,7 @@ Platform team vs app team is the split most companies use: the **platform** owns
 
 ## Part 0. Check the repo URL and push
 
-Every `repoURL` in this step points to `https://github.com/fodiye/argocd-learning.git`, branch `main`. If you use another repo:
+Every `repoURL` in this step points to `https://github.com/fodiye/learn-git-ops-fodiye.git`, branch `main`. If you use another repo:
 
 ```bash
 ./scripts/set-repo-url.sh https://github.com/<you>/<repo>.git

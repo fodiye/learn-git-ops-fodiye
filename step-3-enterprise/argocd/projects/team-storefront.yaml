@@ -16,7 +16,7 @@ metadata:
 spec:
   description: Storefront team - dev, staging and prod
   sourceRepos:
-    - https://github.com/fodiye/argocd-learning.git
+    - https://github.com/fodiye/learn-git-ops-fodiye.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: storefront-*

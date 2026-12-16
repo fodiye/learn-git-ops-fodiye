@@ -66,7 +66,7 @@ Versions used (checked December 2026): Argo CD 3.6.7, Argo CD Image Updater v1.5
 ## Before you start
 
 - The k3d cluster and Argo CD from step 1 are running (`kubectl config current-context` shows `k3d-argocd-lab`), and the UI opens at http://argocd.localhost:8080.
-- Argo CD can read the private repo `fodiye/argocd-learning` (you added repo credentials in step 2).
+- Argo CD can read the private repo `fodiye/learn-git-ops-fodiye` (you added repo credentials in step 2).
 - Tools: `kubectl`, `argocd`, `git`, and **`yq` v4 by Mike Farah** (`brew install yq`; the Python `yq` package uses different syntax).
 - Your k3d nodes need about 4 GB of free memory for the monitoring stack.
 
@@ -109,7 +109,7 @@ At work you would keep it private and add an `imagePullSecret` to the Deployment
 
 ### B1. Create a token for Image Updater
 
-Image Updater commits to Git, so it needs write access. Create a **fine-grained personal access token**: GitHub → Settings → Developer settings → Fine-grained tokens → only repository `argocd-learning` → **Contents: Read and write**. Expiry 30 days is fine for the lab.
+Image Updater commits to Git, so it needs write access. Create a **fine-grained personal access token**: GitHub → Settings → Developer settings → Fine-grained tokens → only repository `learn-git-ops-fodiye` → **Contents: Read and write**. Expiry 30 days is fine for the lab.
 
 ### B2. Run the installer
 

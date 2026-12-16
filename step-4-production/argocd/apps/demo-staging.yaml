@@ -19,7 +19,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/fodiye/argocd-learning.git
+    repoURL: https://github.com/fodiye/learn-git-ops-fodiye.git
     targetRevision: main
     path: step-4-production/deploy/overlays/staging
   destination:

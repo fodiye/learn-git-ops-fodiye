@@ -1,6 +1,6 @@
 # Step 2 exercises
 
-Do these in order; each builds on the one before. Run commands from the **repo root** (`argocd-learning/`) unless noted. Keep the Argo CD UI open next to your terminal: watching the resource tree change is half the lesson.
+Do these in order; each builds on the one before. Run commands from the **repo root** (`learn-git-ops-fodiye/`) unless noted. Keep the Argo CD UI open next to your terminal: watching the resource tree change is half the lesson.
 
 Handy shortcuts:
 

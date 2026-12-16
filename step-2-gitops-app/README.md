@@ -59,7 +59,7 @@ The dev-automatic / prod-manual split is a common real-world pattern: dev follow
 Argo CD pulls from a Git remote, so the files must be pushed somewhere it can reach.
 
 ```bash
-cd argocd-learning               # the repo root, which contains step-2-gitops-app/
+cd learn-git-ops-fodiye           # the repo root, which contains step-2-gitops-app/
 git remote -v                    # check where it points
 git push -u origin main
 ```
@@ -77,7 +77,7 @@ git commit -am "Point Argo CD apps at my repo" && git push
 2. Register the repo with Argo CD (you type the token, it is stored as a Secret in the `argocd` namespace):
 
 ```bash
-argocd repo add https://github.com/<you>/argocd-learning.git \
+argocd repo add https://github.com/<you>/learn-git-ops-fodiye.git \
   --username <you> --password <paste-token-here>
 argocd repo list        # STATUS should be Successful
 ```

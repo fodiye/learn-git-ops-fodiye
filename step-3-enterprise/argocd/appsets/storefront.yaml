@@ -13,7 +13,7 @@ spec:
   goTemplateOptions: ["missingkey=error"]   # fail loudly on a typo in env.yaml
   generators:
     - git:
-        repoURL: https://github.com/fodiye/argocd-learning.git
+        repoURL: https://github.com/fodiye/learn-git-ops-fodiye.git
         revision: main
         files:
           - path: step-3-enterprise/apps/storefront/overlays/*/env.yaml
@@ -28,7 +28,7 @@ spec:
     spec:
       project: team-storefront
       source:
-        repoURL: https://github.com/fodiye/argocd-learning.git
+        repoURL: https://github.com/fodiye/learn-git-ops-fodiye.git
         targetRevision: main
         path: "{{ .path.path }}"     # the folder that holds env.yaml
       destination:
