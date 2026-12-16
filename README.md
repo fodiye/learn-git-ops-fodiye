@@ -7,9 +7,9 @@ A hands-on path from "Argo CD on my laptop" to patterns you can use at work. Eac
 | 1 | `step-1-local-setup/` | k3d cluster, install Argo CD, UI and CLI, first sample app | Beginner |
 | 2 | [`step-2-gitops-app/`](step-2-gitops-app/) | Your own app via GitOps: plain YAML, Helm, Kustomize; auto-sync, self-heal, prune, drift, rollback | Beginner → Intermediate |
 | 3 | `step-3-enterprise-patterns/` | App of Apps, ApplicationSets, dev/staging/prod, Projects and RBAC, secrets, SSO | **Advanced (bigger step)** |
-| 4 | `step-4-production-readiness/` | CI image builds + Image Updater, notifications, monitoring, runbook | **Advanced (bigger step)** |
+| 4 | `step-4-production/` | CI image builds + Image Updater, notifications, monitoring, runbook | **Advanced (bigger step)** |
 
-Folders without a link are coming next.
+Each step folder is written by its own thread; folders without a link are still in progress.
 
 ## Tools you need
 
