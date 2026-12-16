@@ -1,0 +1,24 @@
+# Your first Argo CD Application: the official guestbook example, deployed from Git.
+# Apply with:  kubectl apply -f apps/guestbook.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: guestbook
+  namespace: argocd          # Application objects live in Argo CD's namespace
+  finalizers:
+    # Deleting the Application also deletes the resources it deployed.
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps.git
+    targetRevision: HEAD
+    path: guestbook
+  destination:
+    server: https://kubernetes.default.svc   # the cluster Argo CD runs in
+    namespace: guestbook
+  syncPolicy:
+    # Step 1 starts with MANUAL sync so you see OutOfSync -> Synced yourself.
+    # Exercise 3 in the README turns on automated sync + self-heal.
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,26 @@
+# k3d cluster for learning Argo CD.
+# Create with:  k3d cluster create --config k3d/cluster.yaml
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: argocd-lab
+servers: 1
+agents: 2
+# image: rancher/k3s:<tag>   # optional: pin a k3s version; omitted = k3d's default
+ports:
+  # Host 8080 -> Traefik (the k3s built-in ingress) on port 80 of the load balancer.
+  # Argo CD UI will be at http://argocd.localhost:8080
+  - port: 8080:80
+    nodeFilters:
+      - loadbalancer
+  # Host 8443 -> Traefik 443 (not used in step 1, handy later for TLS)
+  - port: 8443:443
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+    timeout: "120s"
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true   # context name: k3d-argocd-lab

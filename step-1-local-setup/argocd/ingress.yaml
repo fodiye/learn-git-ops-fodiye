@@ -1,0 +1,19 @@
+# Exposes the Argo CD UI/API through Traefik at http://argocd.localhost:8080
+# (*.localhost resolves to 127.0.0.1 in most browsers and OSes without editing /etc/hosts)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: argocd-server
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: argocd.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: argocd-server
+                port:
+                  number: 80

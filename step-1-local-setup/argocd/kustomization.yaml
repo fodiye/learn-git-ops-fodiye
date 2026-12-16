@@ -1,0 +1,16 @@
+# Argo CD install, pinned to one version, with local-lab tweaks.
+# Apply with:  kubectl apply -k argocd/ --server-side --force-conflicts
+# (server-side apply is required: some Argo CD CRDs exceed the client-side annotation limit)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+
+resources:
+  - namespace.yaml
+  # Upgrade later by changing the version tag here and re-applying.
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
+  - ingress.yaml
+
+patches:
+  # Serve the UI over plain HTTP so Traefik can front it without TLS (lab only).
+  - path: argocd-cmd-params-cm.yaml
