@@ -1,0 +1,14 @@
+# Common hardening: make the built-in "default" project useless, so every
+# Application must name a real project with real limits.
+# WARNING: the step 1 and step 2 apps use project "default". Apply this only
+# after moving them to another project, or they will stop syncing.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+  namespace: argocd
+spec:
+  sourceRepos: []
+  destinations: []
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist: []

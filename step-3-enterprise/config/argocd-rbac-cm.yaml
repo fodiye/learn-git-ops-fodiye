@@ -1,0 +1,50 @@
+# Who may do what in Argo CD. Full ConfigMap: the default install ships it empty.
+#   kubectl apply -f config/argocd-rbac-cm.yaml
+# Check a rule offline before applying:
+#   ./scripts/check-rbac.sh
+#
+# Line format:  p, <subject>, <resource>, <action>, <project>/<object>, allow|deny
+#               g, <user or SSO group>, <role>
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-rbac-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  # Users with no matching rule get nothing (the safe enterprise default).
+  # The built-in "admin" user keeps role:admin regardless.
+  policy.default: ""
+
+  # Which OIDC claims are matched against "g," lines (used once SSO is on).
+  scopes: "[groups, email]"
+
+  policy.csv: |
+    # --- storefront viewer: read-only on the team's apps ---
+    p, role:storefront-viewer, applications, get, team-storefront/*, allow
+    p, role:storefront-viewer, applicationsets, get, team-storefront/*, allow
+    p, role:storefront-viewer, projects, get, team-storefront, allow
+    p, role:storefront-viewer, logs, get, team-storefront/*, allow
+
+    # --- storefront developer: viewer + sync/restart dev and staging (not prod) ---
+    g, role:storefront-developer, role:storefront-viewer
+    p, role:storefront-developer, applications, sync, team-storefront/storefront-dev, allow
+    p, role:storefront-developer, applications, sync, team-storefront/storefront-staging, allow
+    p, role:storefront-developer, applications, action/apps/Deployment/restart, team-storefront/*, allow
+
+    # --- storefront release manager: developer + sync prod ---
+    g, role:storefront-release-manager, role:storefront-developer
+    p, role:storefront-release-manager, applications, sync, team-storefront/storefront-prod, allow
+
+    # --- who gets which role ---
+    # local users (config/argocd-cm-local-users.yaml)
+    g, alice, role:storefront-developer
+    g, bob, role:storefront-viewer
+
+    # SSO users and groups (config/argocd-cm-sso-github.yaml).
+    # GitHub teams arrive as "<org>:<team>"; replace with yours.
+    g, my-github-org:platform-team, role:admin
+    g, my-github-org:storefront-devs, role:storefront-developer
+    g, my-github-org:storefront-leads, role:storefront-release-manager

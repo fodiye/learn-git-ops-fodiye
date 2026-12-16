@@ -1,0 +1,9 @@
+# Two local test users so you can feel RBAC without setting up SSO.
+# Apply as a MERGE patch, so the rest of argocd-cm is kept:
+#   kubectl -n argocd patch configmap argocd-cm --type merge --patch-file config/argocd-cm-local-users.yaml
+# Then give them passwords (you'll be asked for the admin password first):
+#   argocd account update-password --account alice
+#   argocd account update-password --account bob
+data:
+  accounts.alice: login     # storefront developer
+  accounts.bob: login       # storefront viewer

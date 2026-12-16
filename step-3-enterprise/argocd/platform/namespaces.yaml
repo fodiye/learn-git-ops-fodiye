@@ -1,0 +1,32 @@
+# Namespaces are created by the PLATFORM (root app, project "platform"), not by
+# the team. That is why team-storefront has no cluster-scoped rights and why
+# the ApplicationSet does not use CreateNamespace=true.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: storefront-dev
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  labels:
+    team: storefront
+    env: dev
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: storefront-staging
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  labels:
+    team: storefront
+    env: staging
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: storefront-prod
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  labels:
+    team: storefront
+    env: prod

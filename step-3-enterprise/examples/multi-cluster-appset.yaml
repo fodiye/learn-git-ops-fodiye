@@ -1,0 +1,32 @@
+# Same app, many clusters. Register clusters with labels, e.g.
+#   argocd cluster add k3d-staging --name staging --label env=staging
+#   argocd cluster add k3d-prod    --name prod    --label env=prod
+# The cluster generator emits one set of parameters per matching cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: storefront-multicluster
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - clusters:
+        selector:
+          matchExpressions:
+            - key: env
+              operator: In
+              values: [dev, staging, prod]
+  template:
+    metadata:
+      name: "storefront-{{ .name }}"          # cluster name
+    spec:
+      project: team-storefront
+      source:
+        repoURL: https://github.com/fodiye/argocd-learning.git
+        targetRevision: main
+        path: 'step-3-enterprise/apps/storefront/overlays/{{ index .metadata.labels "env" }}'
+      destination:
+        server: "{{ .server }}"               # cluster API URL
+        namespace: 'storefront-{{ index .metadata.labels "env" }}'
+# Remember: team-storefront's destinations must also list those cluster URLs.

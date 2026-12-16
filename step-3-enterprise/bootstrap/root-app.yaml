@@ -1,0 +1,35 @@
+# The ONE Application you apply by hand ("App of Apps" root).
+# It syncs everything under step-3-enterprise/argocd/: projects, platform
+# add-ons, team namespaces and the ApplicationSet. From then on, adding a
+# file to that folder and pushing to Git is how you add things to the cluster.
+#
+#   kubectl apply -f argocd/projects/platform.yaml   # the project this app lives in
+#   kubectl apply -f bootstrap/root-app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/fodiye/argocd-learning.git
+    targetRevision: main
+    path: step-3-enterprise/argocd
+    directory:
+      recurse: true          # pick up projects/, platform/ and appsets/
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd        # child Applications/AppProjects live in argocd
+  syncPolicy:
+    automated:
+      prune: true            # delete a child app when its file is deleted
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

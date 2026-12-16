@@ -1,0 +1,25 @@
+# Log in to Argo CD with GitHub, through the Dex server that ships with Argo CD.
+# Easiest: export GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET and run
+#   ./scripts/configure-sso.sh
+# which fills in the client ID, stores the secret in argocd-secret and applies
+# this file as a MERGE patch on argocd-cm.
+data:
+  # The address you open Argo CD on (step 1: Traefik ingress, plain HTTP).
+  # The GitHub OAuth app's callback must be this + /api/dex/callback:
+  #   http://argocd.localhost:8080/api/dex/callback
+  url: http://argocd.localhost:8080
+  dex.config: |
+    connectors:
+      - type: github
+        id: github
+        name: GitHub
+        config:
+          clientID: GITHUB_CLIENT_ID_PLACEHOLDER
+          # "$" = read the value from the argocd-secret Secret, never from Git.
+          clientSecret: $dex.github.clientSecret
+          # Uncomment to allow only members of an org, and receive its teams
+          # as groups ("my-github-org:storefront-devs") for RBAC:
+          # orgs:
+          #   - name: my-github-org
+          loadAllGroups: false
+          teamNameField: slug

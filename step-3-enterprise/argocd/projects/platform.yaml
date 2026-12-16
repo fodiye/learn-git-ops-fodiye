@@ -1,0 +1,22 @@
+# Project for the platform team: the root app, cluster add-ons and the
+# ApplicationSets. Broad rights, so only platform admins should touch it.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"   # projects first
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Platform team - bootstrap, add-ons, namespaces, ApplicationSets
+  sourceRepos:
+    - https://github.com/fodiye/argocd-learning.git
+    - https://bitnami-labs.github.io/sealed-secrets   # Helm repo for the Sealed Secrets controller
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

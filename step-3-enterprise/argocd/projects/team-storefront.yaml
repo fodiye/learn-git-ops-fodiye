@@ -1,0 +1,55 @@
+# Project for one application team ("storefront"). This is the guard rail:
+# whatever is in Git, apps in this project can only
+#   - pull from this repo,
+#   - deploy to the storefront-* namespaces of this cluster,
+#   - create namespaced objects (no cluster-wide objects like CRDs or ClusterRoles),
+#   - and never touch the quotas or network policies the platform team owns.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: team-storefront
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Storefront team - dev, staging and prod
+  sourceRepos:
+    - https://github.com/fodiye/argocd-learning.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: storefront-*
+  # Empty list = no cluster-scoped resources at all (namespaces are created by the platform).
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange
+    - group: networking.k8s.io
+      kind: NetworkPolicy
+  orphanedResources:
+    warn: true
+
+  # Project roles = identities scoped to this project only. Typical use: a
+  # token for CI that may sync dev and staging, nothing else.
+  #   argocd proj role create-token team-storefront ci-deployer
+  roles:
+    - name: ci-deployer
+      description: CI pipeline - may sync dev and staging
+      policies:
+        - p, proj:team-storefront:ci-deployer, applications, get, team-storefront/*, allow
+        - p, proj:team-storefront:ci-deployer, applications, sync, team-storefront/storefront-dev, allow
+        - p, proj:team-storefront:ci-deployer, applications, sync, team-storefront/storefront-staging, allow
+
+  # Change freeze: no syncs to prod from Friday 18:00 UTC to Monday 06:00 UTC,
+  # not even manual ones. Delete or edit this block if you practise on weekends.
+  syncWindows:
+    - kind: deny
+      schedule: "0 18 * * 5"
+      duration: 60h
+      timeZone: UTC
+      applications:
+        - storefront-prod
+      manualSync: false
