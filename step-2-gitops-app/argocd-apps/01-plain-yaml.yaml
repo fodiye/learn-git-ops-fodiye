@@ -1,0 +1,21 @@
+# Plain YAML, MANUAL sync. You press Sync (or run "argocd app sync") yourself.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo-plain
+  namespace: argocd
+  # Deleting the Application also deletes what it deployed.
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/fodiye/argocd-learning.git
+    targetRevision: main
+    path: step-2-gitops-app/manifests/plain
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitops-plain
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

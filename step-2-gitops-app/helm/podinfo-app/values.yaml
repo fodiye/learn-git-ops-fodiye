@@ -1,0 +1,22 @@
+# Defaults. Environment files (values-dev.yaml, values-prod.yaml) override these.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/stefanprodan/podinfo
+  # Empty means "use the chart's appVersion".
+  tag: ""
+  pullPolicy: IfNotPresent
+
+ui:
+  message: "Hello from Helm, deployed by Argo CD"
+  color: "#34577c"
+
+service:
+  port: 80
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi

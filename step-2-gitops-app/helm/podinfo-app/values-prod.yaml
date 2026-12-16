@@ -1,0 +1,4 @@
+replicaCount: 3
+ui:
+  message: "Helm / prod"
+  color: "#b71c1c"

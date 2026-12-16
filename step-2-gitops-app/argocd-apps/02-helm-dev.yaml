@@ -1,0 +1,27 @@
+# Helm chart from Git, AUTO sync (no self-heal yet).
+# Argo CD runs "helm template" itself; there is no Helm release in the cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo-helm
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/fodiye/argocd-learning.git
+    targetRevision: main
+    path: step-2-gitops-app/helm/podinfo-app
+    helm:
+      releaseName: podinfo
+      valueFiles:
+        - values.yaml
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitops-helm
+  syncPolicy:
+    automated: {}          # sync when Git changes; manual cluster edits are NOT reverted
+    syncOptions:
+      - CreateNamespace=true

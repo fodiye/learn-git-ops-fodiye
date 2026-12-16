@@ -1,0 +1,21 @@
+# Kustomize prod overlay, MANUAL sync: a human approves each prod change.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo-prod
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/fodiye/argocd-learning.git
+    targetRevision: main
+    path: step-2-gitops-app/kustomize/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitops-prod
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true

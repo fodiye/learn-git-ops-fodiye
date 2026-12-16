@@ -1,0 +1,6 @@
+apiVersion: v2
+name: podinfo-app
+description: A small Helm chart for learning Argo CD (wraps the podinfo demo app)
+type: application
+version: 0.1.0
+appVersion: "6.7.0"

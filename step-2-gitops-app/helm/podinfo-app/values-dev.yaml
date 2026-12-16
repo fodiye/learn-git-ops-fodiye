@@ -1,0 +1,4 @@
+replicaCount: 1
+ui:
+  message: "Helm / dev"
+  color: "#2e7d32"

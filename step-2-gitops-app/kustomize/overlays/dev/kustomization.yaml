@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: gitops-dev
+
+resources:
+  - ../../base
+
+# Dev runs the newest tag first. Promote to prod by copying this tag there.
+images:
+  - name: ghcr.io/stefanprodan/podinfo
+    newTag: "6.7.1"
+
+replicas:
+  - name: podinfo
+    count: 1
+
+configMapGenerator:
+  - name: podinfo-config
+    behavior: merge
+    literals:
+      - PODINFO_UI_MESSAGE=Kustomize / dev
+      - PODINFO_UI_COLOR=#2e7d32

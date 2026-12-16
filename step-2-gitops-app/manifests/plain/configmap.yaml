@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: podinfo-config
+  labels:
+    app.kubernetes.io/name: podinfo
+    app.kubernetes.io/part-of: argocd-learning
+data:
+  # Change these in Git, push, and watch Argo CD pick it up.
+  PODINFO_UI_MESSAGE: "Hello from plain YAML, deployed by Argo CD"
+  PODINFO_UI_COLOR: "#34577c"

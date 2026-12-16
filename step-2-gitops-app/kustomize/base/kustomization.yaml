@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: argocd
+    includeSelectors: false
+
+resources:
+  - deployment.yaml
+  - service.yaml
+
+# A generated ConfigMap gets a content hash in its name (podinfo-config-<hash>).
+# Changing a value creates a new name, so the Deployment rolls out automatically.
+configMapGenerator:
+  - name: podinfo-config
+    literals:
+      - PODINFO_UI_MESSAGE=Hello from Kustomize base
+      - PODINFO_UI_COLOR=#34577c
