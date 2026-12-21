@@ -1,6 +1,4 @@
 replicaCount: 1
-image:
-  tag: "6.7.1"
 ui:
-  message: "Helm / dev v6.7.1"
+  message: "Helm / dev"
   color: "#2e7d32"
