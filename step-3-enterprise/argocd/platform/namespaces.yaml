@@ -30,3 +30,13 @@ metadata:
   labels:
     team: storefront
     env: prod
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: storefront-qa
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  labels:
+    team: storefront
+    env: qa

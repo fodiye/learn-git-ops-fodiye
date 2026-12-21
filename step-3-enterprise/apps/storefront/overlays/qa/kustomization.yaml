@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  # - sealed-secret.yaml   # uncommented by scripts/seal-secret.sh qa
+images:
+  - name: ghcr.io/stefanprodan/podinfo
+    newTag: "7.0.0"
+replicas:
+  - name: storefront
+    count: 1
+patches:
+  - target:
+      kind: Deployment
+      name: storefront
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: "storefront qa"
+      - op: replace
+        path: /spec/template/spec/containers/0/env/1/value
+        value: "#6a1b9a"
+  - target:
+      kind: Ingress
+      name: storefront
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: storefront-qa.localhost
