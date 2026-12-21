@@ -47,8 +47,8 @@ spec:
   # not even manual ones. Delete or edit this block if you practise on weekends.
   syncWindows:
     - kind: deny
-      schedule: "0 18 * * 5"
-      duration: 60h
+      schedule: "0 * * * *"
+      duration: 1h
       timeZone: UTC
       applications:
         - storefront-prod
