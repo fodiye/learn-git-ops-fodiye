@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bigger-quota
+spec:
+  hard:
+    requests.cpu: "64"
