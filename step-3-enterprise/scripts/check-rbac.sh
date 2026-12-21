@@ -24,6 +24,7 @@ yes bob                                     get      applications     team-store
 no  bob                                     sync     applications     team-storefront/storefront-dev
 yes my-github-org:storefront-leads          sync     applications     team-storefront/storefront-prod
 yes my-github-org:platform-team             delete   applications     platform/root
+yes bob                                     get      logs             team-storefront/storefront-dev
 no  someone-else                            get      applications     team-storefront/storefront-dev
 CASES
 exit $fail
