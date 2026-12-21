@@ -2,7 +2,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../base
-  - quota-hack.yaml
   # - sealed-secret.yaml   # uncommented by scripts/seal-secret.sh dev
 images:
   - name: ghcr.io/stefanprodan/podinfo
