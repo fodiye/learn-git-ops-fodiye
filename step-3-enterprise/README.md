@@ -295,7 +295,7 @@ The controller is already installed: the root app synced `argocd/platform/sealed
 Things that bite people:
 
 - **Back up the sealing key.** If the cluster (or the controller's key) is lost, every `SealedSecret` in Git becomes unreadable. Recreating the k3d cluster = re-run `seal-secret.sh` for each env. Backup:
-  `kubectl -n kube-system get secret -l sealedsecrets.io/sealed-secrets-key -o yaml > sealing-key.yaml` (store it in a password manager, **never** in Git).
+  `kubectl -n kube-system get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml > sealing-key.yaml` (store it in a password manager, **never** in Git).
 - A sealed secret is bound to its **namespace and name**. The dev file won't decrypt in staging. Seal once per environment.
 - Rotating a value = seal again, commit, push.
 
