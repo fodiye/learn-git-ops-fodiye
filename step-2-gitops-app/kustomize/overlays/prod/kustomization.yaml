@@ -8,7 +8,7 @@ resources:
 
 images:
   - name: ghcr.io/stefanprodan/podinfo
-    newTag: "6.7.0"
+    newTag: "6.7.1"
 
 replicas:
   - name: podinfo
@@ -18,7 +18,7 @@ configMapGenerator:
   - name: podinfo-config
     behavior: merge
     literals:
-      - PODINFO_UI_MESSAGE=Kustomize / prod
+      - PODINFO_UI_MESSAGE=Kustomize / prod v6.7.1
       - PODINFO_UI_COLOR=#b71c1c
 
 patches:
