@@ -22,4 +22,4 @@ replicas:
 # Do not edit it by hand unless you are rolling back (see RUNBOOK.md).
 images:
   - name: ghcr.io/fodiye/argocd-demo-app
-    newTag: "1.0.0"
+    newTag: "9.9.9-does-not-exist"
