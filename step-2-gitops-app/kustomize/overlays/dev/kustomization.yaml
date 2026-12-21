@@ -5,6 +5,7 @@ namespace: gitops-dev
 
 resources:
   - ../../base
+  - extra-cm.yaml
 
 # Dev runs the newest tag first. Promote to prod by copying this tag there.
 images:
