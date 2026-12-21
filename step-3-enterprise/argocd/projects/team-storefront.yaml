@@ -52,4 +52,4 @@ spec:
       timeZone: UTC
       applications:
         - storefront-prod
-      manualSync: true
+      manualSync: false
