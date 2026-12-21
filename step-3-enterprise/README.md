@@ -343,7 +343,7 @@ At work, the same two files change only in the connector block (`type: oidc` for
 |---|---|
 | `storefront-*.localhost` doesn't open | Same as step 1: some systems don't resolve `*.localhost`. Add the host to `/etc/hosts`, or `kubectl -n storefront-dev port-forward svc/storefront 9898:9898`. |
 | `root` shows `ComparisonError ... repository not found` | Repo not added or wrong URL. `argocd repo list`, then Part 0. |
-| `sealed-secrets` stays `Unknown` | The cluster can't reach `bitnami-labs.github.io`. `argocd app get sealed-secrets` shows the error. |
+| `sealed-secrets` stays `Unknown` | The cluster can't reach `bitnami.github.io`. `argocd app get sealed-secrets` shows the error. |
 | No `storefront-*` apps appear | `kubectl -n argocd get appset storefront -o yaml`: read `status.conditions`. Usually a bad path in the generator or `missingkey` from a typo in `env.yaml`. |
 | `resource :X is not permitted in project team-storefront` | Working as designed: that kind is blacklisted or cluster-scoped. Move it to `argocd/platform/` (platform owns it). |
 | You pushed a fix but the app keeps failing on the **old** commit | A failing auto-sync retries the same revision until retries run out. `argocd app terminate-op storefront-dev`, then refresh. |

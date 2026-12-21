@@ -13,7 +13,7 @@ spec:
   description: Platform team - bootstrap, add-ons, namespaces, ApplicationSets
   sourceRepos:
     - https://github.com/fodiye/learn-git-ops-fodiye.git
-    - https://bitnami-labs.github.io/sealed-secrets   # Helm repo for the Sealed Secrets controller
+    - https://bitnami.github.io/sealed-secrets   # Helm repo for the Sealed Secrets controller
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "*"
