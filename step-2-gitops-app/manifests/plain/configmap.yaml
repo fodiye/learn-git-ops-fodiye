@@ -7,5 +7,5 @@ metadata:
     app.kubernetes.io/part-of: argocd-learning
 data:
   # Change these in Git, push, and watch Argo CD pick it up.
-  PODINFO_UI_MESSAGE: "Hello from plain YAML, deployed by Argo CD"
+  PODINFO_UI_MESSAGE: "Hello from plain YAML, changed in Git (exercise 2)"
   PODINFO_UI_COLOR: "#34577c"
