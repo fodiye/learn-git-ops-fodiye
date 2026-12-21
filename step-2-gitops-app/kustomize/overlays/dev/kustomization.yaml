@@ -9,7 +9,7 @@ resources:
 # Dev runs the newest tag first. Promote to prod by copying this tag there.
 images:
   - name: ghcr.io/stefanprodan/podinfo
-    newTag: "6.7.1"
+    newTag: "9.9.9-does-not-exist"
 
 replicas:
   - name: podinfo
